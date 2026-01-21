@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Button from '@/components/ui/Button';
 import CreateTaskForm from '@/components/tasks/CreateTaskForm';
 import TaskList from '@/components/tasks/TaskList';
@@ -131,7 +132,15 @@ export default function DashboardPage() {
       <header className="bg-white shadow-sm">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold text-gray-900">My Tasks</h1>
+            <div className="flex items-center gap-4">
+              <h1 className="text-2xl font-bold text-gray-900">My Tasks</h1>
+              <Link
+                href="/chat"
+                className="text-sm text-primary-600 hover:text-primary-700 underline"
+              >
+                Chat with AI
+              </Link>
+            </div>
             <div className="flex items-center gap-4">
               <span className="text-sm text-gray-600">{user?.email}</span>
               <Button

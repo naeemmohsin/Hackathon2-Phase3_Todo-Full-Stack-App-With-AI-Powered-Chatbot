@@ -5,6 +5,7 @@ from sqlmodel import SQLModel, Field, Relationship
 
 if TYPE_CHECKING:
     from app.models.task import Task
+    from app.models.conversation import Conversation
 
 
 class User(SQLModel, table=True):
@@ -20,3 +21,6 @@ class User(SQLModel, table=True):
 
     # Relationship to tasks
     tasks: List["Task"] = Relationship(back_populates="owner")
+
+    # Relationship to conversations
+    conversations: List["Conversation"] = Relationship(back_populates="user")

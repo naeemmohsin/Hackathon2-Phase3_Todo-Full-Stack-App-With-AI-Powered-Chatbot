@@ -1,3 +1,4 @@
+from typing import Optional
 from pydantic_settings import BaseSettings
 from functools import lru_cache
 
@@ -15,6 +16,9 @@ class Settings(BaseSettings):
 
     # CORS
     cors_origins: str = "http://localhost:3000"
+
+    # OpenAI API Key for AI Agent
+    openai_api_key: Optional[str] = None
 
     @property
     def cors_origins_list(self) -> list[str]:

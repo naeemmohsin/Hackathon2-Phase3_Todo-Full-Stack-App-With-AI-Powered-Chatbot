@@ -1,0 +1,230 @@
+openapi: 3.1.0
+info:
+  title: AI Chat API
+  description: Stateless chat API for natural language todo management
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+
+paths:
+  /api/{user_id}/chat:
+    post:
+      summary: Send chat message
+      description: |
+        Send a natural language message to the AI assistant.
+        The assistant can manage tasks via MCP tools.
+        Conversation history is reconstructed from database per request.
+      operationId: chat
+      tags:
+        - Chat
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User's unique identifier (must match authenticated user)
+          schema:
+            type: string
+            format: uuid
+            example: "550e8400-e29b-41d4-a716-446655440000"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            examples:
+              newConversation:
+                summary: Start new conversation
+                value:
+                  message: "What tasks do I have?"
+              continueConversation:
+                summary: Continue existing conversation
+                value:
+                  message: "Mark the first one as done"
+                  conversation_id: "660e8400-e29b-41d4-a716-446655440001"
+              addTask:
+                summary: Add a task
+                value:
+                  message: "Add a task to buy groceries"
+      responses:
+        '200':
+          description: Successful chat response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+              examples:
+                listTasks:
+                  summary: List tasks response
+                  value:
+                    conversation_id: "660e8400-e29b-41d4-a716-446655440001"
+                    response: "You have 3 tasks:\n1. Buy groceries\n2. Review PR\n3. Call mom"
+                    tool_calls:
+                      - tool: "list_tasks"
+                        arguments:
+                          user_id: "550e8400-e29b-41d4-a716-446655440000"
+                        result:
+                          success: true
+                          data:
+                            - id: "task-1"
+                              title: "Buy groceries"
+                              completed: false
+                            - id: "task-2"
+                              title: "Review PR"
+                              completed: false
+                            - id: "task-3"
+                              title: "Call mom"
+                              completed: false
+                addTaskResponse:
+                  summary: Task added response
+                  value:
+                    conversation_id: "660e8400-e29b-41d4-a716-446655440001"
+                    response: "I've added 'buy groceries' to your task list."
+                    tool_calls:
+                      - tool: "add_task"
+                        arguments:
+                          title: "buy groceries"
+                          user_id: "550e8400-e29b-41d4-a716-446655440000"
+                        result:
+                          success: true
+                          data:
+                            id: "task-new"
+                            title: "buy groceries"
+                            completed: false
+        '400':
+          description: Bad request (invalid input)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "Message cannot be empty"
+        '401':
+          description: Unauthorized (missing or invalid JWT)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "Not authenticated"
+        '404':
+          description: Not found (invalid conversation_id or user mismatch)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "Conversation not found"
+        '503':
+          description: Service unavailable (OpenAI API down)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "AI service temporarily unavailable. Please try again."
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from Phase-2 authentication
+
+  schemas:
+    ChatRequest:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 4000
+          description: User's natural language message
+          example: "Add a task to buy groceries"
+        conversation_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Optional conversation ID to continue existing chat
+          example: "660e8400-e29b-41d4-a716-446655440001"
+
+    ChatResponse:
+      type: object
+      required:
+        - conversation_id
+        - response
+        - tool_calls
+      properties:
+        conversation_id:
+          type: string
+          format: uuid
+          description: Conversation ID (new or existing)
+          example: "660e8400-e29b-41d4-a716-446655440001"
+        response:
+          type: string
+          description: AI assistant's natural language response
+          example: "I've added 'buy groceries' to your task list."
+        tool_calls:
+          type: array
+          description: List of MCP tools invoked during this request
+          items:
+            $ref: '#/components/schemas/ToolCall'
+
+    ToolCall:
+      type: object
+      required:
+        - tool
+        - arguments
+        - result
+      properties:
+        tool:
+          type: string
+          enum:
+            - add_task
+            - list_tasks
+            - update_task
+            - complete_task
+            - delete_task
+          description: Name of the MCP tool invoked
+          example: "add_task"
+        arguments:
+          type: object
+          additionalProperties: true
+          description: Arguments passed to the tool
+          example:
+            title: "buy groceries"
+            user_id: "550e8400-e29b-41d4-a716-446655440000"
+        result:
+          type: object
+          additionalProperties: true
+          description: Result returned by the tool
+          example:
+            success: true
+            data:
+              id: "task-new"
+              title: "buy groceries"
+              completed: false
+
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          description: Error message
+          example: "Conversation not found"
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Chat
+    description: AI-powered chat for todo management

@@ -14,7 +14,17 @@ engine = create_engine(
 
 
 def init_db() -> None:
-    """Initialize database tables."""
+    """Initialize database tables.
+
+    Import all models here to ensure they are registered with SQLModel
+    before creating tables.
+    """
+    # Import all models to register them with SQLModel metadata
+    from app.models.user import User  # noqa: F401
+    from app.models.task import Task  # noqa: F401
+    from app.models.conversation import Conversation  # noqa: F401
+    from app.models.message import Message  # noqa: F401
+
     SQLModel.metadata.create_all(engine)
 
 
