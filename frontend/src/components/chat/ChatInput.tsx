@@ -38,23 +38,26 @@ export default function ChatInput({ onSend, disabled = false, isLoading = false 
   const isDisabled = disabled || isLoading || !message.trim();
 
   return (
-    <form onSubmit={handleSubmit} className="border-t border-gray-200 p-4">
-      <div className="flex items-end gap-2">
-        <textarea
-          ref={inputRef}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Type a message..."
-          disabled={disabled || isLoading}
-          rows={1}
-          className="flex-1 resize-none rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
-          style={{ minHeight: '44px', maxHeight: '120px' }}
-        />
+    <form onSubmit={handleSubmit} className="border-t border-surface-200 dark:border-surface-700 p-4">
+      <div className="flex items-end gap-3">
+        <div className="flex-1 relative">
+          <textarea
+            ref={inputRef}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Type a message..."
+            disabled={disabled || isLoading}
+            rows={1}
+            className="w-full resize-none rounded-xl border border-surface-300 dark:border-surface-600 bg-white dark:bg-surface-800 px-4 py-3 pr-12 text-surface-900 dark:text-surface-100 placeholder:text-surface-400 dark:placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:bg-surface-100 dark:disabled:bg-surface-700 disabled:cursor-not-allowed transition-all duration-200"
+            style={{ minHeight: '48px', maxHeight: '120px' }}
+          />
+        </div>
         <Button
           type="submit"
+          variant="gradient"
           disabled={isDisabled}
-          className="flex-shrink-0"
+          className="flex-shrink-0 !p-3"
         >
           {isLoading ? (
             <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
@@ -74,12 +77,20 @@ export default function ChatInput({ onSend, disabled = false, isLoading = false 
               />
             </svg>
           ) : (
-            'Send'
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
           )}
         </Button>
       </div>
-      <p className="mt-1 text-xs text-gray-500">
-        Press Enter to send, Shift+Enter for new line
+      <p className="mt-2 text-xs text-surface-500 dark:text-surface-400 flex items-center gap-2">
+        <span>Press</span>
+        <kbd>Enter</kbd>
+        <span>to send,</span>
+        <kbd>Shift</kbd>
+        <span>+</span>
+        <kbd>Enter</kbd>
+        <span>for new line</span>
       </p>
     </form>
   );

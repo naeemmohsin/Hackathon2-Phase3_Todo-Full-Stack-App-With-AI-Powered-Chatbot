@@ -76,18 +76,26 @@ export default function EditTaskModal({
       className="fixed inset-0 z-50 overflow-y-auto"
       onKeyDown={handleKeyDown}
     >
-      {/* Backdrop */}
+      {/* Backdrop with glassmorphism */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity animate-fade-in"
         onClick={onClose}
       />
 
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative bg-white rounded-lg shadow-xl w-full max-w-md p-6 transform transition-all">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            Edit Task
-          </h2>
+        <div className="relative glass-card rounded-2xl w-full max-w-md p-6 animate-slide-up">
+          {/* Header */}
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
+              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </div>
+            <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100">
+              Edit Task
+            </h2>
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <ErrorMessage message={error} />
@@ -101,12 +109,17 @@ export default function EditTaskModal({
               placeholder="Enter task title"
               disabled={isLoading}
               autoFocus
+              icon={
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              }
             />
 
-            <div className="flex justify-end gap-3 mt-6">
+            <div className="flex justify-end gap-3 pt-4">
               <Button
                 type="button"
-                variant="secondary"
+                variant="ghost"
                 onClick={onClose}
                 disabled={isLoading}
               >
@@ -114,12 +127,24 @@ export default function EditTaskModal({
               </Button>
               <Button
                 type="submit"
+                variant="gradient"
                 isLoading={isLoading}
               >
                 Save Changes
               </Button>
             </div>
           </form>
+
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 rounded-lg text-surface-400 hover:text-surface-600 dark:hover:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+            aria-label="Close modal"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
       </div>
     </div>

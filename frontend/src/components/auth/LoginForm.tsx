@@ -9,13 +9,6 @@ import ErrorMessage from '../ui/ErrorMessage';
 import { login } from '@/lib/auth';
 import { authValidation } from '@/lib/auth-client';
 
-/**
- * LoginForm - Better Auth integrated sign-in form
- *
- * This component uses Better Auth validation patterns while
- * delegating authentication to the existing FastAPI backend.
- * JWT tokens are stored in localStorage on successful login.
- */
 export default function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -27,20 +20,15 @@ export default function LoginForm() {
   }>({});
   const [isLoading, setIsLoading] = useState(false);
 
-  /**
-   * Validate form fields using Better Auth validation rules
-   */
   const validateForm = (): boolean => {
     const errors: typeof fieldErrors = {};
 
-    // Email validation
     if (!email) {
       errors.email = authValidation.email.required;
     } else if (!authValidation.email.pattern.value.test(email)) {
       errors.email = authValidation.email.pattern.message;
     }
 
-    // Password validation
     if (!password) {
       errors.password = authValidation.password.required;
     }
@@ -49,9 +37,6 @@ export default function LoginForm() {
     return Object.keys(errors).length === 0;
   };
 
-  /**
-   * Handle form submission - login with backend and store JWT
-   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -64,14 +49,9 @@ export default function LoginForm() {
     setIsLoading(true);
 
     try {
-      // Call backend /auth/login endpoint
-      // JWT token is automatically stored in localStorage by auth.ts
       await login({ email, password });
-
-      // Redirect to dashboard on success
       router.push('/dashboard');
     } catch (err) {
-      // Handle specific error cases
       const errorMessage = err instanceof Error ? err.message : 'Login failed';
 
       if (errorMessage.toLowerCase().includes('invalid') ||
@@ -91,8 +71,8 @@ export default function LoginForm() {
 
   return (
     <div className="w-full max-w-md mx-auto">
-      <div className="bg-white shadow-lg rounded-lg px-8 py-10">
-        <h2 className="text-2xl font-bold text-center text-gray-900 mb-8">
+      <div className="glass-card rounded-2xl px-8 py-10 animate-slide-up">
+        <h2 className="text-2xl font-bold text-center text-surface-900 dark:text-surface-100 mb-8">
           Sign in to your account
         </h2>
 
@@ -109,6 +89,11 @@ export default function LoginForm() {
             required
             autoComplete="email"
             error={fieldErrors.email}
+            icon={
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            }
           />
 
           <Input
@@ -121,22 +106,29 @@ export default function LoginForm() {
             required
             autoComplete="current-password"
             error={fieldErrors.password}
+            icon={
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            }
           />
 
           <Button
             type="submit"
+            variant="gradient"
             className="w-full"
+            size="lg"
             isLoading={isLoading}
           >
             Sign in
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
+        <p className="mt-6 text-center text-sm text-surface-600 dark:text-surface-400">
           Don&apos;t have an account?{' '}
           <Link
             href="/register"
-            className="font-medium text-primary-600 hover:text-primary-500"
+            className="font-medium text-primary-600 hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300 transition-colors"
           >
             Sign up
           </Link>
