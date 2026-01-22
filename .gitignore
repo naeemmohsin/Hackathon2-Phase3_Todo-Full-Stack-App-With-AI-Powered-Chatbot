@@ -79,3 +79,4 @@ tmpclaude-*
 nul
 .vercel
 .env*.local
+.env.example
